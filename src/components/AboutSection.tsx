@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useEffect, useState } from "react";
 import { motion, useInView } from "framer-motion";
 
 const stats = [
@@ -7,38 +7,6 @@ const stats = [
   { label: "Happy Clients", value: 5, suffix: "+" },
 ];
 
-const Counter = ({ value, suffix }: { value: number; suffix: string }) => {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-
-  return (
-    <motion.span
-      ref={ref}
-      initial={{ opacity: 0 }}
-      animate={inView ? { opacity: 1 } : {}}
-      className="text-4xl md:text-5xl font-heading font-extrabold gradient-text"
-    >
-      {inView ? (
-        <CountUp target={value} />
-      ) : (
-        "0"
-      )}
-      {suffix}
-    </motion.span>
-  );
-};
-
-const CountUp = ({ target }: { target: number }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const counted = useRef(false);
-
-  if (!counted.current && ref.current) {
-    // handled in useEffect below
-  }
-
-  return <AnimatedNumber target={target} />;
-};
-
 const AnimatedNumber = ({ target }: { target: number }) => {
   const [val, setVal] = useState(0);
   const ref = useRef(null);
@@ -46,7 +14,6 @@ const AnimatedNumber = ({ target }: { target: number }) => {
 
   useEffect(() => {
     if (!inView) return;
-    let start = 0;
     const duration = 1500;
     const startTime = Date.now();
     const tick = () => {
@@ -61,7 +28,22 @@ const AnimatedNumber = ({ target }: { target: number }) => {
   return <span ref={ref}>{val}</span>;
 };
 
-import { useEffect, useState } from "react";
+const Counter = ({ value, suffix }: { value: number; suffix: string }) => {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true });
+
+  return (
+    <motion.span
+      ref={ref}
+      initial={{ opacity: 0 }}
+      animate={inView ? { opacity: 1 } : {}}
+      className="text-4xl md:text-5xl font-heading font-extrabold gradient-text"
+    >
+      <AnimatedNumber target={value} />
+      {suffix}
+    </motion.span>
+  );
+};
 
 const AboutSection = () => {
   const ref = useRef(null);
@@ -108,7 +90,6 @@ const AboutSection = () => {
                 <span className="text-6xl md:text-8xl font-heading font-extrabold gradient-text">N</span>
               </div>
             </motion.div>
-            {/* Decorative dots */}
             <div className="absolute top-0 right-0 w-4 h-4 rounded-full bg-primary/40 animate-pulse-neon" />
             <div className="absolute bottom-10 left-0 w-3 h-3 rounded-full bg-accent/40 animate-pulse-neon" style={{ animationDelay: "1s" }} />
           </div>
